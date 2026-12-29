@@ -87,6 +87,7 @@ export function HeroSculpture() {
     let pmremGenerator: THREE.PMREMGenerator | null = null;
     let envTarget: THREE.WebGLRenderTarget | null = null;
     let frameId = 0;
+    let revealFrameId = 0;
     let disposed = false;
     let animationRunning = false;
     let isInView = false;
@@ -303,6 +304,21 @@ export function HeroSculpture() {
     const pointerCurrent = { x: 0, y: 0 };
     let lastTime = performance.now();
     let elapsed = 0;
+    let entranceProgress = prefersReducedMotion ? 1 : 0;
+
+    const applySculptureTransform = () => {
+      const progress = 1 - Math.pow(1 - entranceProgress, 3);
+      const settle = 1 - progress;
+      sculptureRoot.position.y = Math.sin(elapsed * 0.65) * 0.09 - settle * 0.075;
+      sculptureRoot.rotation.y =
+        elapsed * 0.19 + pointerCurrent.x * 0.42 - settle * 0.12;
+      sculptureRoot.rotation.x =
+        Math.sin(elapsed * 0.35) * 0.08 - pointerCurrent.y * 0.28 + settle * 0.035;
+      sculptureRoot.scale.setScalar(1 - settle * 0.018);
+    };
+
+    // Keep the hidden warm-up frame slightly below and off-axis from the settled pose.
+    applySculptureTransform();
 
     const renderFrame = () => {
       if (disposed || contextLost) return;
@@ -359,6 +375,8 @@ export function HeroSculpture() {
       contextLost = true;
       sceneReady = false;
       compileGeneration += 1;
+      cancelAnimationFrame(revealFrameId);
+      revealFrameId = 0;
       stopAnimation();
       setWebglReady(false);
       setUseFallback(true);
@@ -404,6 +422,7 @@ export function HeroSculpture() {
       const dt = Math.min(frameMs / 1000, 0.08);
       lastTime = now;
       elapsed += dt;
+      entranceProgress = Math.min(1, entranceProgress + dt / 0.95);
 
       // Keep full resolution unless sustained frame times show the GPU needs headroom.
       if (!isSoftwareGl && maxPixelRatio > minPixelRatio) {
@@ -442,10 +461,7 @@ export function HeroSculpture() {
       );
 
       // Serene floating motion and slow sculptural rotation
-      sculptureRoot.position.y = Math.sin(elapsed * 0.65) * 0.09;
-      sculptureRoot.rotation.y = elapsed * 0.19 + pointerCurrent.x * 0.42;
-      sculptureRoot.rotation.x =
-        Math.sin(elapsed * 0.35) * 0.08 - pointerCurrent.y * 0.28;
+      applySculptureTransform();
 
       satinRing.rotation.z = 0.18 - elapsed * 0.14;
       outerCollar.rotation.y = -0.45 + elapsed * 0.11;
@@ -503,28 +519,36 @@ export function HeroSculpture() {
     prepareScene = () => {
       if (disposed || contextLost) return;
       const generation = ++compileGeneration;
-      const complete = () => {
-        if (disposed || contextLost || generation !== compileGeneration) return;
-        try {
-          renderFrame();
-          sceneReady = true;
-          setUseFallback(false);
-          setWebglReady(true);
-          startAnimation();
-        } catch {
-          if (disposed || generation !== compileGeneration) return;
-          sceneReady = false;
-          stopAnimation();
-          setWebglReady(false);
-          setUseFallback(true);
-        }
-      };
       const fail = () => {
         if (disposed || contextLost || generation !== compileGeneration) return;
         sceneReady = false;
         stopAnimation();
         setWebglReady(false);
         setUseFallback(true);
+      };
+      const reveal = () => {
+        revealFrameId = 0;
+        if (disposed || contextLost || generation !== compileGeneration) return;
+        try {
+          // Draw a hidden warm-up frame first so texture uploads and scene state
+          // are settled before the canvas begins its crossfade over the fallback.
+          renderFrame();
+          sceneReady = true;
+          setUseFallback(false);
+          setWebglReady(true);
+          startAnimation();
+        } catch {
+          fail();
+        }
+      };
+      const complete = () => {
+        if (disposed || contextLost || generation !== compileGeneration) return;
+        try {
+          renderFrame();
+          revealFrameId = requestAnimationFrame(reveal);
+        } catch {
+          fail();
+        }
       };
 
       try {
@@ -568,6 +592,7 @@ export function HeroSculpture() {
     return () => {
       disposed = true;
       compileGeneration += 1;
+      cancelAnimationFrame(revealFrameId);
       stopAnimation();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
