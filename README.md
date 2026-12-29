@@ -1,11 +1,73 @@
-<div align="center">
+# VYXO.
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Personal website for **Deepak (VYXO)** — a curious Grade 12 student in Nepal exploring hardware, Linux, software, customization, web development, and building thoughtful digital experiences.
 
-  <h1>Built with AI Studio</h2>
+## Highlights
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Editorial Monochrome Identity**: Charcoal surfaces (`#151719` / `#202326`), off-white typography (`Space Grotesk`, `Inter`, `JetBrains Mono`), and a real-time Three.js hero sculpture with a crisp high-resolution fallback.
+- **Interactive Hardware & Software Explorers**: Code-split, lazy-loaded full-screen views with an interactive system block diagram, Arch Linux / Hyprland workspace previews, keyboard navigation (`ArrowUp` / `ArrowDown` / `Escape`), and direct view switching.
+- **Filterable Explorations Showcase**: Category filter pills, interactive technology tag filters, and an accessible modal dialog with `Previous` / `Next` navigation.
+- **Motion & Accessibility**: Purposeful transitions respecting `prefers-reduced-motion`, visible focus indicators, skip navigation link, and semantic landmarks.
+- **Honest Content Placeholders**: No invented achievements, completed claims, emails, social handles, or fake domains.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Tech Stack
 
-</div>
+- React 19 & TypeScript
+- Vite 8 (Rolldown bundler with manual vendor chunking)
+- Tailwind CSS v4
+- Framer Motion
+- Three.js
+- Lucide React icons
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+The development server runs at `http://localhost:3000`.
+
+## Scripts
+
+```bash
+# Run unit tests for pure logic helpers
+npx --yes tsx --test src/utils/portfolioLogic.test.ts
+
+# Type-check with TypeScript
+npm run lint
+
+# Build production bundle into dist/
+npm run build
+```
+
+## Where to Edit Content
+
+- **Identity, storytelling, interests, philosophy, journey, contact placeholders**: `src/data/content.ts`
+- **Hardware topics, Software topics, and Project Showcase entries**: `src/data/showcase.ts`
+- **Visual assets**: `src/assets/images/` (optimized progressive JPEGs)
+- **SEO metadata, Open Graph tags, and Schema.org JSON-LD**: `index.html`
+- **Favicon, Web App Manifest, and robots.txt**: `public/`
+
+When adding external links (`githubUrl`, `liveUrl`) in `src/data/showcase.ts`, only `http://` and `https://` URLs are rendered, and links automatically include `rel="noopener noreferrer"`.
+
+## Environment Variables
+
+See `.env.example` for template runtime variables. The static frontend site does not require any API keys to build or render.
+
+## Post-Domain SEO Checklist
+
+Once you connect a real production domain:
+
+1. Uncomment and update the canonical `<link rel="canonical">`, `og:url`, and `twitter:image` / `og:image` tags in `index.html` (and add a dedicated `1200×630` social share image at `public/og-image.jpg`).
+2. Add your real `url` and verified `sameAs` profile links to the JSON-LD block in `index.html`.
+3. Create `public/sitemap.xml` referencing your real domain and uncomment the `Sitemap:` line in `public/robots.txt`.
+
+## Deployment
+
+This project builds to a static `dist/` folder with `npm run build` and can be deployed to any static host:
+
+- **Cloudflare Pages**: Connect your repository, set build command to `npm run build` and output directory to `dist`.
+- **Vercel**: Import your repository (Vite preset detected automatically), build command `npm run build`, output directory `dist`.
+- **Netlify**: Set build command `npm run build` and publish directory `dist`.
+- **AI Studio Publish**: Use the Publish action inside AI Studio when ready to share publicly.

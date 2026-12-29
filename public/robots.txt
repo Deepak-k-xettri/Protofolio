@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Once your production domain is finalized, add a sitemap.xml and uncomment:
+# Sitemap: https://YOUR-DOMAIN.com/sitemap.xml

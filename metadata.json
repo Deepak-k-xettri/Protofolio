@@ -1,0 +1,6 @@
+{
+  "name": "VYXO — Deepak",
+  "description": "Personal technology identity of Deepak (VYXO): curiosity, hardware, software, customization, and independent experimentation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
