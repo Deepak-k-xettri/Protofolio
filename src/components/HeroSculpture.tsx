@@ -90,6 +90,12 @@ export function HeroSculpture() {
     let disposed = false;
     let animationRunning = false;
     let isInView = false;
+    let sceneReady = false;
+    let contextLost = false;
+    let pointerListenersActive = false;
+    let compileGeneration = 0;
+    let stopAnimation = () => {};
+    let prepareScene = () => {};
 
     try {
       isSoftwareGl = detectSoftwareWebGL();
@@ -107,9 +113,22 @@ export function HeroSculpture() {
     activeRenderer.outputColorSpace = THREE.SRGBColorSpace;
     activeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     activeRenderer.toneMappingExposure = 1.12;
-    activeRenderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
-    );
+    const getMaxPixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
+    let maxPixelRatio = getMaxPixelRatio();
+    let minPixelRatio = Math.min(maxPixelRatio, 1.25);
+    let pixelRatio = isSoftwareGl ? Math.min(maxPixelRatio, 1) : maxPixelRatio;
+    let averageFrameMs = 16.67;
+    let slowFrameCount = 0;
+    let fastFrameCount = 0;
+    activeRenderer.setPixelRatio(pixelRatio);
+
+    const setPixelRatio = (nextPixelRatio: number) => {
+      const minimum = Math.min(maxPixelRatio, 1.25);
+      const bounded = Math.max(minimum, Math.min(maxPixelRatio, nextPixelRatio));
+      if (Math.abs(bounded - pixelRatio) < 0.01) return;
+      pixelRatio = bounded;
+      activeRenderer.setPixelRatio(pixelRatio);
+    };
     activeRenderer.shadowMap.enabled = false;
     activeRenderer.setClearColor(0x151719, 0);
 
@@ -129,11 +148,23 @@ export function HeroSculpture() {
     activeRenderer.setSize(width, height, false);
 
     // Studio procedural environment map for luminous chrome reflections
-    const roomEnv = new RoomEnvironment();
-    pmremGenerator = new THREE.PMREMGenerator(activeRenderer);
-    envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envTarget.texture;
-    roomEnv.dispose();
+    try {
+      const roomEnv = new RoomEnvironment();
+      try {
+        pmremGenerator = new THREE.PMREMGenerator(activeRenderer);
+        envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+        scene.environment = envTarget.texture;
+      } finally {
+        roomEnv.dispose();
+      }
+    } catch {
+      envTarget?.dispose();
+      pmremGenerator?.dispose();
+      activeRenderer.dispose();
+      if (canvas.parentElement === mount) mount.removeChild(canvas);
+      setUseFallback(true);
+      return;
+    }
 
     // Warm/cool studio lighting contrast
     const hemi = new THREE.HemisphereLight(0xeef2f7, 0x1a1c1f, 0.75);
@@ -273,17 +304,20 @@ export function HeroSculpture() {
     let lastTime = performance.now();
     let elapsed = 0;
 
-    if (!isSoftwareGl) {
-      activeRenderer.compile(scene, camera);
-    }
-
     const renderFrame = () => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
       activeRenderer.render(scene, camera);
     };
 
     const handleResize = () => {
       if (disposed || !container) return;
+      maxPixelRatio = getMaxPixelRatio();
+      minPixelRatio = Math.min(maxPixelRatio, 1.25);
+      if (isSoftwareGl) {
+        setPixelRatio(Math.min(maxPixelRatio, 1));
+      } else if (pixelRatio > maxPixelRatio || prefersReducedMotion) {
+        setPixelRatio(maxPixelRatio);
+      }
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       camera.aspect = w / h;
@@ -308,31 +342,47 @@ export function HeroSculpture() {
       pointerTarget.y = 0;
     };
 
+    const setPointerListeners = (active: boolean) => {
+      if (pointerListenersActive === active) return;
+      pointerListenersActive = active;
+      if (active) {
+        window.addEventListener('pointermove', handlePointerMove, { passive: true });
+        document.addEventListener('pointerleave', handlePointerLeave);
+      } else {
+        window.removeEventListener('pointermove', handlePointerMove);
+        document.removeEventListener('pointerleave', handlePointerLeave);
+      }
+    };
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
+      contextLost = true;
+      sceneReady = false;
+      compileGeneration += 1;
+      stopAnimation();
+      setWebglReady(false);
       setUseFallback(true);
     };
 
     const handleContextRestored = () => {
-      setUseFallback(false);
+      contextLost = false;
+      prepareScene();
     };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('webglcontextlost', handleContextLost);
     canvas.addEventListener('webglcontextrestored', handleContextRestored);
 
     const afterDraw = (cb: () => void) => {
       const gl = activeRenderer.getContext() as WebGL2RenderingContext;
       if (typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
+        frameId = window.setTimeout(cb, 50);
         return;
       }
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || contextLost || !animationRunning) {
           if (sync) gl.deleteSync(sync);
           return;
         }
@@ -341,22 +391,42 @@ export function HeroSculpture() {
           frameId = window.setTimeout(poll, 8);
         } else {
           if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 90);
+          frameId = window.setTimeout(cb, 50);
         }
       };
       frameId = window.setTimeout(poll, 8);
     };
 
-    // Paint first frame cleanly before revealing canvas
-    renderFrame();
-    setWebglReady(true);
-
     const tick = () => {
       if (disposed || !animationRunning) return;
       const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 0.08);
+      const frameMs = now - lastTime;
+      const dt = Math.min(frameMs / 1000, 0.08);
       lastTime = now;
       elapsed += dt;
+
+      // Keep full resolution unless sustained frame times show the GPU needs headroom.
+      if (!isSoftwareGl && maxPixelRatio > minPixelRatio) {
+        averageFrameMs += (frameMs - averageFrameMs) * 0.08;
+        if (averageFrameMs > 24) {
+          slowFrameCount += 1;
+          fastFrameCount = 0;
+        } else if (averageFrameMs < 18) {
+          fastFrameCount += 1;
+          slowFrameCount = 0;
+        } else {
+          slowFrameCount = 0;
+          fastFrameCount = 0;
+        }
+
+        if (slowFrameCount >= 45 && pixelRatio > minPixelRatio) {
+          setPixelRatio(pixelRatio - 0.25);
+          slowFrameCount = 0;
+        } else if (fastFrameCount >= 300 && pixelRatio < maxPixelRatio) {
+          setPixelRatio(pixelRatio + 0.25);
+          fastFrameCount = 0;
+        }
+      }
 
       pointerCurrent.x = THREE.MathUtils.damp(
         pointerCurrent.x,
@@ -392,17 +462,25 @@ export function HeroSculpture() {
       }
     };
 
-    const stopAnimation = () => {
-      if (!animationRunning) return;
-      animationRunning = false;
-      cancelAnimationFrame(frameId);
-      window.clearTimeout(frameId);
+    stopAnimation = () => {
+      if (animationRunning) {
+        animationRunning = false;
+        cancelAnimationFrame(frameId);
+        window.clearTimeout(frameId);
+      }
       frameId = 0;
+      slowFrameCount = 0;
+      fastFrameCount = 0;
+      pointerTarget.x = 0;
+      pointerTarget.y = 0;
+      setPointerListeners(false);
     };
 
     const startAnimation = () => {
       if (
         disposed ||
+        contextLost ||
+        !sceneReady ||
         prefersReducedMotion ||
         !isInView ||
         document.visibilityState === 'hidden' ||
@@ -413,10 +491,49 @@ export function HeroSculpture() {
 
       animationRunning = true;
       lastTime = performance.now();
+      averageFrameMs = 16.67;
+      setPointerListeners(true);
       if (isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    prepareScene = () => {
+      if (disposed || contextLost) return;
+      const generation = ++compileGeneration;
+      const complete = () => {
+        if (disposed || contextLost || generation !== compileGeneration) return;
+        try {
+          renderFrame();
+          sceneReady = true;
+          setUseFallback(false);
+          setWebglReady(true);
+          startAnimation();
+        } catch {
+          if (disposed || generation !== compileGeneration) return;
+          sceneReady = false;
+          stopAnimation();
+          setWebglReady(false);
+          setUseFallback(true);
+        }
+      };
+      const fail = () => {
+        if (disposed || contextLost || generation !== compileGeneration) return;
+        sceneReady = false;
+        stopAnimation();
+        setWebglReady(false);
+        setUseFallback(true);
+      };
+
+      try {
+        const ready = isSoftwareGl
+          ? Promise.resolve()
+          : activeRenderer.compileAsync(scene, camera);
+        void ready.then(complete).catch(fail);
+      } catch {
+        fail();
       }
     };
 
@@ -445,17 +562,16 @@ export function HeroSculpture() {
     if (!intersectionObserver) {
       const bounds = container.getBoundingClientRect();
       isInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
-      startAnimation();
     }
+    prepareScene();
 
     return () => {
       disposed = true;
+      compileGeneration += 1;
       stopAnimation();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerleave', handlePointerLeave);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
@@ -515,15 +631,13 @@ export function HeroSculpture() {
         }`}
       />
 
-      {/* Dedicated WebGL canvas mount */}
-      {!useFallback && (
-        <div
-          ref={mountRef}
-          className={`absolute inset-0 transition-opacity duration-700 ${
-            webglReady ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      )}
+      {/* Keep the canvas mounted through context loss so WebGL can restore cleanly. */}
+      <div
+        ref={mountRef}
+        className={`absolute inset-0 transition-opacity duration-700 ${
+          webglReady && !useFallback ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
     </div>
   );
 }

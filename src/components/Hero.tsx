@@ -50,6 +50,9 @@ export function Hero({ onNavigate }: HeroProps) {
   const [loadSculpture, setLoadSculpture] = useState(false);
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
     const idleWindow = window as unknown as Window & {
       requestIdleCallback?: (
         callback: () => void,
@@ -57,17 +60,92 @@ export function Hero({ onNavigate }: HeroProps) {
       ) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    let isInView = false;
+    let hasLoaded = false;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    let fallbackVisibilityCheck: (() => void) | null = null;
 
-    if (idleWindow.requestIdleCallback) {
-      const idleId = idleWindow.requestIdleCallback(
-        () => setLoadSculpture(true),
-        { timeout: 1600 }
-      );
-      return () => idleWindow.cancelIdleCallback?.(idleId);
+    const cancelPendingLoad = () => {
+      if (idleId !== null) idleWindow.cancelIdleCallback?.(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      idleId = null;
+      timeoutId = null;
+    };
+
+    const scheduleLoad = () => {
+      if (
+        hasLoaded ||
+        !isInView ||
+        document.visibilityState === 'hidden' ||
+        idleId !== null ||
+        timeoutId !== null
+      ) {
+        return;
+      }
+
+      const load = () => {
+        idleId = null;
+        timeoutId = null;
+        if (!isInView || document.visibilityState === 'hidden') return;
+        hasLoaded = true;
+        setLoadSculpture(true);
+      };
+
+      if (idleWindow.requestIdleCallback) {
+        idleId = idleWindow.requestIdleCallback(load, { timeout: 1600 });
+      } else {
+        timeoutId = window.setTimeout(load, 250);
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            isInView = entry.isIntersecting;
+            if (isInView) {
+              scheduleLoad();
+            } else {
+              cancelPendingLoad();
+            }
+          });
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        cancelPendingLoad();
+      } else {
+        scheduleLoad();
+      }
+    };
+
+    observer?.observe(section);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    if (!observer) {
+      fallbackVisibilityCheck = () => {
+        const bounds = section.getBoundingClientRect();
+        isInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+        if (isInView) {
+          scheduleLoad();
+        } else {
+          cancelPendingLoad();
+        }
+      };
+      fallbackVisibilityCheck();
+      window.addEventListener('scroll', fallbackVisibilityCheck, { passive: true });
+      window.addEventListener('resize', fallbackVisibilityCheck);
     }
 
-    const timeoutId = window.setTimeout(() => setLoadSculpture(true), 250);
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      cancelPendingLoad();
+      observer?.disconnect();
+      if (fallbackVisibilityCheck) {
+        window.removeEventListener('scroll', fallbackVisibilityCheck);
+        window.removeEventListener('resize', fallbackVisibilityCheck);
+      }
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({
