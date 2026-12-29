@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -8,10 +8,10 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import heroSculptureFallback from '../assets/images/hero_sculpture_fallback_1798552123615.jpg';
 import {
   BRAND,
   HERO_CONTENT,
-  HERO_SCULPTURE_FALLBACK,
   type NavSectionId,
 } from '../data/content';
 import { clampPointerOffset } from '../utils/portfolioLogic';
@@ -26,9 +26,49 @@ interface HeroProps {
 
 const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const;
 
+function HeroSculptureFallback() {
+  return (
+    <div className="relative w-full aspect-square max-w-[540px] lg:max-w-[600px] mx-auto select-none">
+      <img
+        src={heroSculptureFallback}
+        alt="Abstract sculptural chrome and brushed titanium interlocking knot floating in deep charcoal studio light"
+        width={1024}
+        height={1024}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="w-full h-full object-contain rounded-full"
+      />
+    </div>
+  );
+}
+
 export function Hero({ onNavigate }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
+  const [loadSculpture, setLoadSculpture] = useState(false);
+
+  useEffect(() => {
+    const idleWindow = window as unknown as Window & {
+      requestIdleCallback?: (
+        callback: () => void,
+        options?: { timeout: number }
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (idleWindow.requestIdleCallback) {
+      const idleId = idleWindow.requestIdleCallback(
+        () => setLoadSculpture(true),
+        { timeout: 1600 }
+      );
+      return () => idleWindow.cancelIdleCallback?.(idleId);
+    }
+
+    const timeoutId = window.setTimeout(() => setLoadSculpture(true), 250);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -183,23 +223,13 @@ export function Hero({ onNavigate }: HeroProps) {
               style={{ x: pointerX, y: pointerY }}
               className="w-full"
             >
-              <Suspense
-                fallback={
-                  <div className="relative w-full aspect-square max-w-[540px] lg:max-w-[600px] mx-auto select-none">
-                    <img
-                      src={HERO_SCULPTURE_FALLBACK}
-                      alt="Abstract sculptural chrome and brushed titanium interlocking knot floating in deep charcoal studio light"
-                      width={1024}
-                      height={1024}
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-contain rounded-full"
-                    />
-                  </div>
-                }
-              >
-                <HeroSculpture />
-              </Suspense>
+              {loadSculpture ? (
+                <Suspense fallback={<HeroSculptureFallback />}>
+                  <HeroSculpture />
+                </Suspense>
+              ) : (
+                <HeroSculptureFallback />
+              )}
             </motion.div>
           </motion.div>
         </div>

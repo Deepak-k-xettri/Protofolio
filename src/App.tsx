@@ -40,28 +40,58 @@ export default function App() {
   const [explorersMounted, setExplorersMounted] = useState(false);
 
   useEffect(() => {
-    const updateActiveSection = () => {
-      const measurements: SectionMeasurement[] = [];
+    let measurements: SectionMeasurement[] = [];
+    let frameId = 0;
+
+    const measureSections = () => {
+      measurements = [];
       for (const id of ALL_SECTION_IDS) {
         const el = document.getElementById(id);
         if (!el) continue;
-        const top = el.offsetTop;
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + window.scrollY;
         measurements.push({
           id,
           top,
-          bottom: top + el.offsetHeight,
+          bottom: rect.bottom + window.scrollY,
         });
       }
-      const probeOffset = window.scrollY + Math.min(window.innerHeight * 0.32, 240);
-      setActiveSection(resolveActiveSection(measurements, probeOffset, 'home'));
     };
 
-    updateActiveSection();
+    const updateActiveSection = () => {
+      if (frameId) return;
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0;
+        const probeOffset = window.scrollY + Math.min(window.innerHeight * 0.32, 240);
+        const nextSection = resolveActiveSection(measurements, probeOffset, 'home');
+        setActiveSection((current) =>
+          current === nextSection ? current : nextSection
+        );
+      });
+    };
+
+    const refreshSections = () => {
+      measureSections();
+      updateActiveSection();
+    };
+
+    const observedSections = ALL_SECTION_IDS
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const resizeObserver = new ResizeObserver(refreshSections);
+    observedSections.forEach((section) => resizeObserver.observe(section));
+
+    refreshSections();
     window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
+    window.addEventListener('resize', refreshSections);
+    window.addEventListener('load', refreshSections, { once: true });
+
     return () => {
+      resizeObserver.disconnect();
+      if (frameId) window.cancelAnimationFrame(frameId);
       window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
+      window.removeEventListener('resize', refreshSections);
+      window.removeEventListener('load', refreshSections);
     };
   }, []);
 

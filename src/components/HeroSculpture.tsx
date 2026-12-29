@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { HERO_SCULPTURE_FALLBACK } from '../data/content';
+import heroSculptureFallback from '../assets/images/hero_sculpture_fallback_1798552123615.jpg';
 import { normalizePointerToNdc } from '../utils/portfolioLogic';
 
 function detectSoftwareWebGL(): boolean {
@@ -88,6 +88,8 @@ export function HeroSculpture() {
     let envTarget: THREE.WebGLRenderTarget | null = null;
     let frameId = 0;
     let disposed = false;
+    let animationRunning = false;
+    let isInView = false;
 
     try {
       isSoftwareGl = detectSoftwareWebGL();
@@ -350,7 +352,7 @@ export function HeroSculpture() {
     setWebglReady(true);
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !animationRunning) return;
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.08);
       lastTime = now;
@@ -390,18 +392,67 @@ export function HeroSculpture() {
       }
     };
 
-    if (!prefersReducedMotion) {
+    const stopAnimation = () => {
+      if (!animationRunning) return;
+      animationRunning = false;
+      cancelAnimationFrame(frameId);
+      window.clearTimeout(frameId);
+      frameId = 0;
+    };
+
+    const startAnimation = () => {
+      if (
+        disposed ||
+        prefersReducedMotion ||
+        !isInView ||
+        document.visibilityState === 'hidden' ||
+        animationRunning
+      ) {
+        return;
+      }
+
+      animationRunning = true;
+      lastTime = performance.now();
       if (isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
       }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    };
+
+    const intersectionObserver =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            isInView = entry.isIntersecting;
+            if (isInView) {
+              startAnimation();
+            } else {
+              stopAnimation();
+            }
+          });
+
+    intersectionObserver?.observe(container);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!intersectionObserver) {
+      const bounds = container.getBoundingClientRect();
+      isInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      startAnimation();
     }
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frameId);
-      window.clearTimeout(frameId);
+      stopAnimation();
+      intersectionObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', handlePointerLeave);
@@ -451,10 +502,12 @@ export function HeroSculpture() {
 
       {/* High-resolution rendered sculpture backdrop / fallback */}
       <img
-        src={HERO_SCULPTURE_FALLBACK}
+        src={heroSculptureFallback}
         alt="Abstract sculptural chrome and brushed titanium interlocking knot floating in deep charcoal studio light"
         width={1024}
         height={1024}
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         referrerPolicy="no-referrer"
         className={`absolute inset-0 w-full h-full object-contain rounded-full transition-opacity duration-700 ${

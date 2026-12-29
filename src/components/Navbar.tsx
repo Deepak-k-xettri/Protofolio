@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import logoWebp from '../assets/images/vyxo-mark-144.webp';
 import { BRAND, NAV_ITEMS, type NavSectionId } from '../data/content';
 import { ScrollProgressBar } from './ScrollProgressBar';
 
@@ -54,14 +55,22 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           }}
           className="group inline-flex items-center gap-2.5 md:gap-3 whitespace-nowrap shrink-0 rounded-sm transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
         >
-          <img
-            src="/assets/aistudio/Vyxo_5b2bd29c.png"
-            alt="VYXO logo"
-            width={36}
-            height={36}
-            decoding="async"
-            className="h-8 w-8 md:h-9 md:w-9 shrink-0 object-contain select-none transition-transform duration-200 group-hover:scale-105"
-          />
+          <picture className="shrink-0">
+            <source
+              srcSet={logoWebp}
+              type="image/webp"
+            />
+            <img
+              src="/assets/aistudio/Vyxo_5b2bd29c.png"
+              alt="VYXO logo"
+              width={36}
+              height={36}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="h-8 w-8 md:h-9 md:w-9 shrink-0 object-contain select-none transition-transform duration-200 group-hover:scale-105"
+            />
+          </picture>
           <span className="font-display text-lg font-semibold leading-none tracking-[0.14em] text-[#F2F2F0] whitespace-nowrap">
             {BRAND.wordmark}.
           </span>
