@@ -59,13 +59,16 @@ See `.env.example` for template runtime variables. The static frontend site does
 
 The `/api/contact` Vercel Function sends contact form submissions through Resend to `deepak.k.xettri@gmail.com`. The visitor's address is set as `Reply-To`, so replying to the message goes back to them. The form also validates submissions on the server and uses a hidden honeypot field to filter basic bot submissions.
 
-To enable delivery on Vercel:
+The endpoint allows five requests per visitor IP in each ten-minute window. It stores counters in Upstash Redis, so the limit is shared across serverless instances.
 
-1. Create a Resend account and an API key.
-2. Add `RESEND_API_KEY` to the Vercel project's Environment Variables, then redeploy.
-3. The default sender (`onboarding@resend.dev`) can send only to the email address associated with your Resend account. If that is not `deepak.k.xettri@gmail.com`, verify a domain in Resend and set `CONTACT_FROM_EMAIL` to an address on that verified domain. `CONTACT_TO_EMAIL` can be set to change the receiving address.
+To enable the contact form on Vercel:
 
-Keep the Resend API key in Vercel's server environment variables. Do not add it to client-side `VITE_` variables.
+1. Create an Upstash Redis database and copy its REST URL and token.
+2. Create a Resend account and an API key.
+3. Add `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `RESEND_API_KEY` to the Vercel project's Environment Variables, then redeploy.
+4. The default sender (`onboarding@resend.dev`) can send only to the email address associated with your Resend account. If that is not `deepak.k.xettri@gmail.com`, verify a domain in Resend and set `CONTACT_FROM_EMAIL` to an address on that verified domain. `CONTACT_TO_EMAIL` can be set to change the receiving address.
+
+Keep all three service credentials in Vercel's server environment variables. Do not add them to client-side `VITE_` variables.
 
 ## Post-Domain SEO Checklist
 
