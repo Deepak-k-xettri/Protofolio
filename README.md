@@ -8,7 +8,7 @@ Personal website for **Deepak (VYXO)** — a curious Grade 12 student in Nepal e
 - **Interactive Hardware & Software Explorers**: Code-split, lazy-loaded full-screen views with an interactive system block diagram, Arch Linux / Hyprland workspace previews, keyboard navigation (`ArrowUp` / `ArrowDown` / `Escape`), and direct view switching.
 - **Filterable Explorations Showcase**: Category filter pills, interactive technology tag filters, and an accessible modal dialog with `Previous` / `Next` navigation.
 - **Motion & Accessibility**: Purposeful transitions respecting `prefers-reduced-motion`, visible focus indicators, skip navigation link, and semantic landmarks.
-- **Honest Content Placeholders**: No invented achievements, completed claims, emails, social handles, or fake domains.
+- **Project Showcase**: Live demos, source links, category and technology filters, and an accessible details modal.
 
 ## Tech Stack
 
@@ -43,7 +43,7 @@ npm run build
 
 ## Where to Edit Content
 
-- **Identity, storytelling, interests, philosophy, journey, contact placeholders**: `src/data/content.ts`
+- **Identity, storytelling, interests, journey, and contact content**: `src/data/content.ts`
 - **Hardware topics, Software topics, and Project Showcase entries**: `src/data/showcase.ts`
 - **Visual assets**: `src/assets/images/` (optimized progressive JPEGs)
 - **SEO metadata, Open Graph tags, and Schema.org JSON-LD**: `index.html`
@@ -70,13 +70,11 @@ To enable the contact form on Vercel:
 
 Keep all three service credentials in Vercel's server environment variables. Do not add them to client-side `VITE_` variables.
 
-## Post-Domain SEO Checklist
+## Search and Social Previews
 
-Once you connect a real production domain:
+Canonical, Open Graph, Twitter, and sitemap URLs point to `https://www.deepak-karki.com.np/`.
 
-1. Uncomment and update the canonical `<link rel="canonical">`, `og:url`, and `twitter:image` / `og:image` tags in `index.html` (and add a dedicated `1200×630` social share image at `public/og-image.jpg`).
-2. Add your real `url` and verified `sameAs` profile links to the JSON-LD block in `index.html`.
-3. Create `public/sitemap.xml` referencing your real domain and uncomment the `Sitemap:` line in `public/robots.txt`.
+Add `url` and `sameAs` values to the JSON-LD block only when you want those verified profile links included.
 
 ## Deployment
 
