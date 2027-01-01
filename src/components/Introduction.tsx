@@ -1,4 +1,4 @@
-import { INTRO_CONTENT } from '../data/content';
+import { BRAND, INTRO_CONTENT } from '../data/content';
 import { Reveal } from './Reveal';
 
 export function Introduction() {
@@ -38,6 +38,10 @@ export function Introduction() {
               ))}
             </div>
 
+            <blockquote className="mt-8 border-l border-white/25 pl-4 font-display text-[17px] leading-[1.5] text-[#D4D6D8]">
+              {BRAND.philosophyQuote}
+            </blockquote>
+
             <dl className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-7 border-t border-white/10 pt-8">
               {INTRO_CONTENT.highlights.map((item) => (
                 <div key={item.label} className="flex flex-col">
@@ -60,26 +64,6 @@ export function Introduction() {
           </Reveal>
         </div>
 
-        {/* Quiet unboxed curiosity index */}
-        <Reveal delay={0.14}>
-          <div className="mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row md:items-baseline gap-4 md:gap-10">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-[#A4A8AC] shrink-0">
-              Fascinated by
-            </p>
-            <p className="text-[14px] leading-[1.75] text-[#C8CCD0] flex flex-wrap items-center gap-x-3 gap-y-1">
-              {INTRO_CONTENT.alsoCuriousAbout.map((topic, idx) => (
-                <span key={topic} className="inline-flex items-center gap-3">
-                  {idx > 0 && (
-                    <span aria-hidden="true" className="text-white/25">
-                      ·
-                    </span>
-                  )}
-                  <span>{topic}</span>
-                </span>
-              ))}
-            </p>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

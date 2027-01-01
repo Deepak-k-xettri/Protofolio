@@ -10,24 +10,15 @@ export function Journey() {
     >
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <div className="lg:col-span-6">
-              <p className="font-mono text-[12px] tracking-[0.08em] text-[#A4A8AC] tabular-nums">
-                {JOURNEY_CONTENT.label}
-              </p>
-              <h2
-                id="journey-heading"
-                className="mt-5 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.025em] text-[#F2F2F0]"
-              >
-                {JOURNEY_CONTENT.heading}
-              </h2>
-            </div>
-            <div className="lg:col-span-6 lg:flex lg:justify-end">
-              <p className="max-w-[48ch] text-[15px] leading-[1.7] text-[#A4A8AC] lg:text-right">
-                {JOURNEY_CONTENT.intro}
-              </p>
-            </div>
-          </div>
+          <p className="font-mono text-[12px] tracking-[0.08em] text-[#A4A8AC] tabular-nums">
+            {JOURNEY_CONTENT.label}
+          </p>
+          <h2
+            id="journey-heading"
+            className="mt-5 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.025em] text-[#F2F2F0]"
+          >
+            {JOURNEY_CONTENT.heading}
+          </h2>
         </Reveal>
 
         {/* Three-stage learning journey progression */}
@@ -75,9 +66,6 @@ export function Journey() {
               <h3 className="font-display text-[clamp(1.65rem,2.6vw,2.2rem)] font-medium tracking-[-0.02em] text-[#F2F2F0]">
                 {JOURNEY_CONTENT.goalsLabel}
               </h3>
-              <p className="text-[14px] text-[#A4A8AC] max-w-[44ch]">
-                {JOURNEY_CONTENT.goalsNote}
-              </p>
             </div>
           </Reveal>
 

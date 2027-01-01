@@ -154,7 +154,7 @@ test('Data preserves authentic content, safe social links, and no exposed phone 
   assert.equal(INTERESTS_CONTENT.items.length, 6);
   assert.equal(APPROACH_CONTENT.principles.length, 6);
   assert.equal(JOURNEY_CONTENT.stages.length, 3);
-  assert.equal(JOURNEY_CONTENT.goals.length, 6);
+  assert.equal(JOURNEY_CONTENT.goals.length, 3);
   assert.equal(CONTACT_CONTENT.channels.length, 4);
   assert.equal(HARDWARE_EXPLORER.topics.length, 7);
   assert.equal(SOFTWARE_EXPLORER.topics.length, 9);

@@ -8,16 +8,10 @@ export function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="bg-[#151719] border-t border-white/10 py-10 px-6 md:px-10">
       <div className="mx-auto max-w-[1280px] flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div>
           <span className="font-display text-[15px] font-semibold tracking-[0.14em] text-[#F2F2F0]">
             {BRAND.wordmark}
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-white/25">
-            ·
-          </span>
-          <p className="text-[13px] text-[#A4A8AC]">
-            {BRAND.philosophyQuote}
-          </p>
         </div>
 
         <nav

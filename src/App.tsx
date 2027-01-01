@@ -10,8 +10,6 @@ import { Hero } from './components/Hero';
 import { Introduction } from './components/Introduction';
 import { Interests } from './components/Interests';
 import { Projects } from './components/Projects';
-import { Philosophy } from './components/Philosophy';
-import { MyApproach } from './components/MyApproach';
 import { Journey } from './components/Journey';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -133,8 +131,6 @@ export default function App() {
           <Introduction />
           <Interests onOpenExplorer={handleOpenExplorer} />
           <Projects onOpenLinuxSetup={() => handleOpenExplorer('linux')} />
-          <Philosophy />
-          <MyApproach />
           <Journey />
           <Contact />
         </main>

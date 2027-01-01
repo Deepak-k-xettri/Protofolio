@@ -122,48 +122,31 @@ export const HERO_CONTENT = {
 export const INTRO_CONTENT = {
   label: '01 / About Me',
   heading: "Hey, I'm Deepak — also known as Vyxo.",
-  lead: "I'm an introverted, curious technology enthusiast who loves exploring the mysteries of how things work.",
+  lead: "I'm an introverted, curious tech enthusiast who likes figuring out how things work.",
   paragraphs: [
-    'From software and hardware to Linux, web development, and creative experiments, I enjoy discovering new things and turning ideas into working projects.',
-    'I love collecting technology-related things, experimenting with tools, and working with people to bring ideas to life.',
-    'I especially enjoy collaborative projects, teamwork, and taking the initiative when a group needs direction.',
-    "I'm still learning, exploring, and figuring out what I can create next.",
+    'I explore software, hardware, Linux, and web development by trying tools and learning through projects.',
+    'I collect tech and enjoy collaborating. I often take initiative when a group needs direction.',
+    'I like understanding how things fit together, testing ideas, and learning from mistakes.',
   ],
   highlights: [
     {
       index: '01',
       label: 'Identity',
       value: 'Deepak · VYXO',
-      detail: 'Introverted, curious tech enthusiast in Nepal',
+      detail: 'Grade 12 student in Nepal',
     },
     {
       index: '02',
       label: 'Personality',
       value: 'Quirky, silly, friendly.',
-      detail: 'Introverted & quiet at first, always curious',
+      detail: 'Quiet at first, always curious',
     },
     {
       index: '03',
       label: 'Collaboration',
-      value: 'Collaborative & Team leader',
-      detail: 'Bringing ideas to life with people and guiding teamwork',
+      value: 'Teamwork & initiative',
+      detail: 'I enjoy bringing ideas to life with other people',
     },
-    {
-      index: '04',
-      label: 'Current Mindset',
-      value: 'Still Learning',
-      detail: 'Exploring and figuring out what I can create next',
-    },
-  ],
-  alsoCuriousAbout: [
-    'Technology',
-    'Hardware',
-    'Software',
-    'Linux',
-    'DIY',
-    'Web development',
-    'Creative experiments',
-    'Collecting tech',
   ],
 };
 
@@ -171,7 +154,7 @@ export const INTERESTS_CONTENT = {
   label: '02 / My Interests',
   heading: 'Different worlds. One curious mind.',
   subheading:
-    'Select any area to explore what keeps me curious — from the physical devices on my desk to the digital experiences built on top.',
+    'Choose an area to see what I enjoy exploring.',
   items: [
     {
       index: '01',
@@ -417,24 +400,22 @@ export const APPROACH_CONTENT = {
 
 export const JOURNEY_CONTENT = {
   label: '05 / My Goal & Journey',
-  heading: 'Building things that are genuinely useful.',
-  intro:
-    "To create things that make people's lives easier in different ways, using technology and the power of the internet. To keep learning, collaborating, experimenting, and building things that are genuinely useful.",
+  heading: 'My learning journey.',
   stages: [
     {
       index: '01',
       label: 'Current Stage',
-      title: 'Introverted, curious, always learning',
+      title: 'Learning through exploration',
       summary:
-        'A little weird, a little silly, quiet at first, and curious always — balancing Grade 12 in Nepal while exploring how software and hardware fit together.',
-      focusItems: ['Grade 12 student', 'Based in Nepal', 'Quiet at first'],
+        'I’m in Grade 12 in Nepal and keep learning how software and hardware fit together.',
+      focusItems: ['Grade 12 student', 'Nepal'],
     },
     {
       index: '02',
       label: 'Everyday Environment',
       title: 'ThinkPad T470 meets Arch Linux',
       summary:
-        'Spending time customizing Hyprland and Noctalia on Arch Linux, experimenting with web development tools, and figuring out what works best day to day.',
+        'I customize my desktop and try web development tools to see what works for me.',
       focusItems: ['Arch Linux', 'Hyprland', 'Noctalia', 'ThinkPad T470'],
     },
     {
@@ -442,13 +423,11 @@ export const JOURNEY_CONTENT = {
       label: 'Future Direction',
       title: 'Useful tools through technology & the web',
       summary:
-        "Working toward turning ideas into genuinely useful projects that make people's lives easier — through teamwork, initiative, and steady experimentation.",
+        'I want to turn ideas into useful projects and work with others along the way.',
       focusItems: ['Collaboration', 'Teamwork', 'Useful digital products'],
     },
   ] as JourneyStage[],
   goalsLabel: 'My Goal',
-  goalsNote:
-    'Keep learning, collaborating, experimenting, and building things that are genuinely useful.',
   goals: [
     {
       index: '01',
@@ -463,22 +442,7 @@ export const JOURNEY_CONTENT = {
     {
       index: '03',
       title: 'Turn curiosity into working projects',
-      description: 'Move beyond just reading by experimenting, testing tools, and building real things.',
-    },
-    {
-      index: '04',
-      title: 'Explore software and hardware in depth',
-      description: 'Keep digging into how computers, devices, Linux, and web apps actually work together.',
-    },
-    {
-      index: '05',
-      title: 'Keep experimenting with creative ideas',
-      description: 'Stay open to new tools, quirky concepts, and better ways to customize my workflow.',
-    },
-    {
-      index: '06',
-      title: 'Stay curious always',
-      description: 'Enjoy the process of learning and figuring out what to create next.',
+      description: 'Try ideas, learn as I go, and build things people can use.',
     },
   ],
 };
