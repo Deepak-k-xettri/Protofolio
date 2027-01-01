@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   Cpu,
-  ImageOff,
   Layers,
   SlidersHorizontal,
   Terminal,
@@ -29,6 +28,9 @@ export function LinuxSetupExplorer({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const prefersReduced = useReducedMotion();
+  const screenshots = LINUX_SETUP_EXPLORER.screenshotSlots.filter(
+    (slot) => slot.image?.trim()
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -271,48 +273,36 @@ export function LinuxSetupExplorer({
               </section>
             </div>
 
-            {/* 6. Screenshot Gallery (honest placeholders — no fake desktop images) */}
-            <section
-              aria-labelledby="linux-gallery-heading"
-              className="border-t border-white/10 pt-8"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <h3
-                    id="linux-gallery-heading"
-                    className="font-mono text-[11px] tracking-[0.08em] uppercase text-[#D4D6D8]"
-                  >
-                    06 / Screenshot Gallery
-                  </h3>
-                  <p className="mt-2 max-w-[66ch] text-[13px] leading-[1.6] text-[#A4A8AC]">
-                    {LINUX_SETUP_EXPLORER.screenshotNote}
-                  </p>
-                </div>
-              </div>
+            {screenshots.length > 0 && (
+              <section
+                aria-labelledby="linux-gallery-heading"
+                className="border-t border-white/10 pt-8"
+              >
+                <h3
+                  id="linux-gallery-heading"
+                  className="font-mono text-[11px] tracking-[0.08em] uppercase text-[#D4D6D8]"
+                >
+                  06 / Screenshot Gallery
+                </h3>
 
-              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {LINUX_SETUP_EXPLORER.screenshotSlots.map((slot) => (
-                  <div
-                    key={slot.index}
-                    className="flex aspect-[16/10] flex-col items-center justify-center rounded-sm border border-dashed border-white/20 bg-[#1B1E21] p-6 text-center"
-                  >
-                    <ImageOff
-                      className="h-5 w-5 text-[#7C8288]"
-                      aria-hidden="true"
-                    />
-                    <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#A4A8AC]">
-                      Slot {slot.index} · Screenshot Needed
-                    </p>
-                    <p className="mt-1.5 font-display text-[16px] font-medium text-[#F2F2F0]">
-                      {slot.title}
-                    </p>
-                    <p className="mt-1 max-w-[34ch] text-[12px] leading-[1.5] text-[#8E9499]">
-                      {slot.caption}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {screenshots.map((slot) => (
+                    <figure key={slot.index}>
+                      <img
+                        src={slot.image}
+                        alt={slot.alt ?? slot.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[16/10] w-full rounded-sm border border-white/10 object-cover"
+                      />
+                      <figcaption className="mt-2 font-mono text-[11px] text-[#A4A8AC]">
+                        {slot.title}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Footer actions */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">

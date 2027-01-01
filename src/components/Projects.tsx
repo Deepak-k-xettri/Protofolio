@@ -109,9 +109,8 @@ function LinuxSetupPlate() {
         </g>
       </svg>
 
-      <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-center justify-between font-mono text-[11px] tracking-[0.06em] text-[#A4A8AC]">
+      <div className="pointer-events-none absolute top-4 left-4 font-mono text-[11px] tracking-[0.06em] text-[#A4A8AC]">
         <span className="tabular-nums">Config {LINUX_SETUP_EXPLORER.index}</span>
-        <span>Screenshots Pending</span>
       </div>
     </div>
   );

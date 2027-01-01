@@ -56,6 +56,13 @@ export interface ProjectGalleryItem {
   alt: string;
 }
 
+export interface SetupScreenshot {
+  index: string;
+  title: string;
+  image?: string;
+  alt?: string;
+}
+
 export interface ShowcaseProject {
   id: string;
   index: string;
@@ -581,28 +588,22 @@ export const LINUX_SETUP_EXPLORER = {
     'Shortcut dashboard',
     'Personalized desktop workflow',
   ],
-  screenshotNote:
-    'I haven’t added screenshots of my Arch Linux desktop yet.',
   screenshotSlots: [
     {
       index: '01',
       title: 'Hyprland & Noctalia Desktop',
-      caption: 'Real desktop capture pending — tiling layout, bar, and monochrome theme.',
     },
     {
       index: '02',
       title: 'Wallpaper Carousel & Frosted Glass UI',
-      caption: 'Real capture pending — curated wallpaper switcher and translucent layers.',
     },
     {
       index: '03',
       title: 'Custom SDDM Theme & Power Menu',
-      caption: 'Real capture pending — login screen styling and quick power actions.',
     },
     {
       index: '04',
       title: 'Shortcut Dashboard & Terminal Workflow',
-      caption: 'Real capture pending — Kitty, Yazi, Rofi, and GTKLock setup in action.',
     },
-  ],
+  ] as SetupScreenshot[],
 };
