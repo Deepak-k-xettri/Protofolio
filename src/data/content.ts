@@ -374,7 +374,7 @@ export const APPROACH_CONTENT = {
   label: '04 / My Approach',
   heading: 'How I approach technology.',
   intro:
-    'These are not professional credentials or finished rules — just the honest way I like to learn, tinker, and figure things out.',
+    'I like to explore, try things out, and learn from what happens.',
   principles: [
     {
       index: '01',

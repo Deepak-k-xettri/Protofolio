@@ -91,7 +91,7 @@ export const HARDWARE_EXPLORER = {
     { label: 'Phone', value: 'CMF Phone 1 by Nothing' },
   ],
   editableNote:
-    'Additional hardware notes, devices, or DIY experiments can be added inside src/data/showcase.ts as they happen.',
+    'I enjoy learning how the devices and components I use fit together.',
   topics: [
     {
       id: 'computer-hardware',
@@ -107,7 +107,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'How does a calm, balanced desktop system coordinate millions of electrical signals per second without feeling complicated?',
-      placeholderNote: 'Notes slot ready for future system studies and diagrams.',
+      placeholderNote: 'I like learning how the parts of a computer work together.',
       diagramNode: 'board',
     },
     {
@@ -124,7 +124,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'Why does keeping small pieces of data close to the CPU core change everyday responsiveness so noticeably?',
-      placeholderNote: 'Editable entry for future processor architecture notes.',
+      placeholderNote: 'I’m curious about how processors handle and share work.',
       diagramNode: 'cpu',
     },
     {
@@ -141,7 +141,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'How do hundreds of tiny compute units turn math into crisp reflections and effortless motion on screen?',
-      placeholderNote: 'Reserved for future graphics and rendering experiments.',
+      placeholderNote: 'I enjoy exploring how graphics become images and motion on screen.',
       diagramNode: 'gpu',
     },
     {
@@ -158,7 +158,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'What actually happens between opening a file from storage and seeing it respond immediately in memory?',
-      placeholderNote: 'Editable slot for future storage or memory comparisons.',
+      placeholderNote: 'I’m interested in how memory and storage work together.',
       diagramNode: 'memory',
     },
     {
@@ -175,7 +175,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'How does a motherboard negotiate timing, power, and identity across components from completely different makers?',
-      placeholderNote: 'Reserved for future board-layout and firmware notes.',
+      placeholderNote: 'I like understanding how a motherboard connects each component.',
       diagramNode: 'bus',
     },
     {
@@ -192,7 +192,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'What small physical adjustments make a workspace quieter, clearer, and more enjoyable to sit at every day?',
-      placeholderNote: 'Placeholder for future setup tweaks and photographs.',
+      placeholderNote: 'I pay attention to how a workspace feels and works day to day.',
       diagramNode: 'chassis',
     },
     {
@@ -209,7 +209,7 @@ export const HARDWARE_EXPLORER = {
       ],
       curiosityPrompt:
         'What can be learned from carefully testing a simple hardware idea instead of only reading about it?',
-      placeholderNote: 'Future DIY hardware tests will be documented here once started.',
+      placeholderNote: 'I learn by trying small ideas and seeing what works.',
       diagramNode: 'bench',
     },
   ] as HardwareTopic[],
@@ -427,7 +427,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     status: 'Live & Repository Linked',
     role: 'Developer',
     shortDescription:
-      'Chatbot project deployed live on Vercel with source code hosted on GitHub — linked directly below without invented metrics or claims.',
+      'A chatbot project I contributed to, with a live deployment on Vercel and source code on GitHub.',
     overview:
       'NOVA AI is a chatbot project where I contribute as a developer. Both the GitHub repository and the live deployment are linked directly below.',
     highlights: [
@@ -579,7 +579,7 @@ export const LINUX_SETUP_EXPLORER = {
     'Personalized desktop workflow',
   ],
   screenshotNote:
-    'No actual screenshots of my Arch Linux desktop are stored in this project yet. Generic stock or generated renders are intentionally excluded so only real captures appear here.',
+    'I haven’t added screenshots of my Arch Linux desktop yet.',
   screenshotSlots: [
     {
       index: '01',
