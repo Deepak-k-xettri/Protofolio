@@ -488,10 +488,10 @@ export const CONTACT_CONTENT = {
   heading: 'Have an idea, a project, or something interesting to discuss?',
   subheading: "Let's connect and create something useful.",
   disclaimer:
-    'Social profiles link directly below. The contact form validates locally, and message delivery is not yet connected to a backend service.',
+    'Social profiles link directly below. Messages sent here go to Deepak’s Gmail, and your email is used as the reply address.',
   formTitle: 'Send a message',
   formUnconfiguredNote:
-    'Form delivery is not connected yet — no backend email or form service is configured, so messages are validated locally and not sent.',
+    'Email delivery is not configured yet. Your message was not sent; please contact Deepak through one of the social links below.',
   channels: [
     {
       id: 'github',

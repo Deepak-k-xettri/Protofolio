@@ -55,6 +55,18 @@ When adding external links (`githubUrl`, `liveUrl`) in `src/data/showcase.ts`, o
 
 See `.env.example` for template runtime variables. The static frontend site does not require any API keys to build or render.
 
+### Contact form email delivery
+
+The `/api/contact` Vercel Function sends contact form submissions through Resend to `deepak.k.xettri@gmail.com`. The visitor's address is set as `Reply-To`, so replying to the message goes back to them. The form also validates submissions on the server and uses a hidden honeypot field to filter basic bot submissions.
+
+To enable delivery on Vercel:
+
+1. Create a Resend account and an API key.
+2. Add `RESEND_API_KEY` to the Vercel project's Environment Variables, then redeploy.
+3. The default sender (`onboarding@resend.dev`) can send only to the email address associated with your Resend account. If that is not `deepak.k.xettri@gmail.com`, verify a domain in Resend and set `CONTACT_FROM_EMAIL` to an address on that verified domain. `CONTACT_TO_EMAIL` can be set to change the receiving address.
+
+Keep the Resend API key in Vercel's server environment variables. Do not add it to client-side `VITE_` variables.
+
 ## Post-Domain SEO Checklist
 
 Once you connect a real production domain:
@@ -71,3 +83,5 @@ This project builds to a static `dist/` folder with `npm run build` and can be d
 - **Vercel**: Import your repository (Vite preset detected automatically), build command `npm run build`, output directory `dist`.
 - **Netlify**: Set build command `npm run build` and publish directory `dist`.
 - **AI Studio Publish**: Use the Publish action inside AI Studio when ready to share publicly.
+
+The contact email endpoint in `api/contact.ts` runs as a Vercel Function. Other static hosts need an equivalent serverless function before contact form delivery will work there.

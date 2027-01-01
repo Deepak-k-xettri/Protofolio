@@ -44,7 +44,12 @@ const INITIAL_FORM: ContactFormValues = {
   website: '',
 };
 
-type SubmitState = 'idle' | 'submitting' | 'unconfigured' | 'error';
+type SubmitState =
+  | 'idle'
+  | 'submitting'
+  | 'sent'
+  | 'unconfigured'
+  | 'error';
 
 export function Contact() {
   const prefersReduced = useReducedMotion();
@@ -71,7 +76,7 @@ export function Contact() {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const result = validateContactForm(values);
 
@@ -92,11 +97,32 @@ export function Contact() {
     setSubmitState('submitting');
     setFeedback('');
 
-    // Honest local validation check — no backend form service is configured.
-    window.setTimeout(() => {
-      setSubmitState('unconfigured');
-      setFeedback(CONTACT_CONTENT.formUnconfiguredNote);
-    }, 350);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+
+      if (response.status === 503) {
+        setSubmitState('unconfigured');
+        setFeedback(CONTACT_CONTENT.formUnconfiguredNote);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Contact form delivery failed.');
+      }
+
+      setValues(INITIAL_FORM);
+      setSubmitState('sent');
+      setFeedback('Your message was sent successfully.');
+    } catch {
+      setSubmitState('error');
+      setFeedback(
+        'Your message could not be sent right now. Please try again later.'
+      );
+    }
   };
 
   return (
@@ -238,7 +264,7 @@ export function Contact() {
             </ul>
           </div>
 
-          {/* Right: Accessible Contact Form (local validation; backend unconfigured) */}
+          {/* Right: Accessible Contact Form */}
           <Reveal delay={0.08} className="lg:col-span-7 lg:self-center">
             <form
               onSubmit={handleSubmit}
@@ -251,11 +277,11 @@ export function Contact() {
                   {CONTACT_CONTENT.formTitle}
                 </h3>
                 <span className="font-mono text-[11px] text-[#A4A8AC]">
-                  Backend not connected
+                  Email delivery
                 </span>
               </div>
 
-              {/* Hidden honeypot field for future backend spam filtering */}
+              {/* Hidden honeypot field for backend spam filtering */}
               <div className="sr-only" aria-hidden="true">
                 <label htmlFor="contact-website">Leave this field empty</label>
                 <input
@@ -410,18 +436,18 @@ export function Contact() {
                   {submitState === 'submitting' ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Checking...</span>
+                      <span>Sending...</span>
                     </>
                   ) : (
                     <>
-                      <span>Validate &amp; Send</span>
+                      <span>Send message</span>
                       <Send className="h-4 w-4" aria-hidden="true" />
                     </>
                   )}
                 </button>
 
                 <p className="font-mono text-[11px] text-[#A4A8AC]">
-                  No data leaves your browser.
+                  Replies go to the email address you provide.
                 </p>
               </div>
 
@@ -435,7 +461,7 @@ export function Contact() {
                     role={submitState === 'error' ? 'alert' : 'status'}
                     data-testid="contact-form-feedback"
                     className={`mt-5 rounded-sm border px-4 py-3 text-[13px] leading-[1.6] ${
-                      submitState === 'unconfigured'
+                      submitState === 'unconfigured' || submitState === 'sent'
                         ? 'border-white/20 bg-[#202326] text-[#E6E7E5]'
                         : 'border-white/25 bg-white/[0.06] text-[#F2F2F0]'
                     }`}
