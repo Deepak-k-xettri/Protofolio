@@ -45,7 +45,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           : 'bg-[#151719]/80 border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 md:h-[72px] max-w-[1280px] items-center justify-between gap-8 px-6 md:px-10">
+      <div className="mx-auto flex h-16 md:h-[72px] max-w-[1360px] items-center justify-between gap-8 px-6 md:px-10">
         {/* Zone 1: Combined brand lockup (circular VX emblem + VYXO. wordmark) */}
         <a
           href="#home"
