@@ -92,17 +92,17 @@ export const BRAND = {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
+  { id: 'projects', label: 'Projects' },
   { id: 'about', label: 'About' },
   { id: 'interests', label: 'Interests' },
-  { id: 'projects', label: 'Projects' },
   { id: 'journey', label: 'Journey' },
 ];
 
 export const ALL_SECTION_IDS: NavSectionId[] = [
   'home',
+  'projects',
   'about',
   'interests',
-  'projects',
   'journey',
   'contact',
 ];
@@ -120,7 +120,7 @@ export const HERO_CONTENT = {
 };
 
 export const INTRO_CONTENT = {
-  label: '01 / About Me',
+  label: '02 / About Me',
   heading: "Hey, I'm Deepak — also known as Vyxo.",
   lead: "I'm an introverted, curious tech enthusiast who likes figuring out how things work.",
   paragraphs: [
@@ -151,7 +151,7 @@ export const INTRO_CONTENT = {
 };
 
 export const INTERESTS_CONTENT = {
-  label: '02 / My Interests',
+  label: '03 / My Interests',
   heading: 'Different worlds. One curious mind.',
   subheading:
     'Choose an area to see what I enjoy exploring.',
@@ -399,7 +399,7 @@ export const APPROACH_CONTENT = {
 };
 
 export const JOURNEY_CONTENT = {
-  label: '05 / My Goal & Journey',
+  label: '04 / Journey',
   heading: 'My learning journey.',
   stages: [
     {
@@ -448,7 +448,7 @@ export const JOURNEY_CONTENT = {
 };
 
 export const CONTACT_CONTENT = {
-  label: '06 / Contact',
+  label: '05 / Contact',
   heading: 'Have an idea, a project, or something interesting to discuss?',
   subheading: "Let's connect and create something useful.",
   disclaimer:

@@ -223,7 +223,7 @@ export function Projects({ onOpenLinuxSetup }: ProjectsProps) {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div>
               <p className="font-mono text-[12px] tracking-[0.08em] text-[#A4A8AC] tabular-nums">
-                03 / Selected Explorations
+                01 / Selected Projects
               </p>
               <h2
                 id="projects-heading"

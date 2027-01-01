@@ -128,9 +128,9 @@ export default function App() {
 
         <main id="main-content" className="flex-1">
           <Hero onNavigate={handleNavigate} />
+          <Projects onOpenLinuxSetup={() => handleOpenExplorer('linux')} />
           <Introduction />
           <Interests onOpenExplorer={handleOpenExplorer} />
-          <Projects onOpenLinuxSetup={() => handleOpenExplorer('linux')} />
           <Journey />
           <Contact />
         </main>
