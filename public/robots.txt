@@ -1,5 +1,3 @@
 User-agent: *
 Allow: /
-
-# Once your production domain is finalized, add a sitemap.xml and uncomment:
-# Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
+Sitemap: https://www.deepak-karki.com.np/sitemap.xml
