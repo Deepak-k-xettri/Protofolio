@@ -67,6 +67,9 @@ export interface ShowcaseProject {
   team?: string;
   shortDescription: string;
   overview: string;
+  problem?: string;
+  contribution?: string;
+  challengeSolved?: string;
   highlights: string[];
   technologies: string[];
   image?: string;

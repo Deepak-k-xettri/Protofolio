@@ -157,6 +157,28 @@ export function Projects({ onOpenLinuxSetup }: ProjectsProps) {
           navigationList.findIndex((p) => p.id === activeProject.id)
         )
       : 0;
+  const activeProjectScreenshots = activeProject
+    ? activeProject.gallery?.length
+      ? activeProject.gallery
+      : activeProject.image
+        ? [
+            {
+              src: activeProject.image,
+              alt: activeProject.imageAlt ?? activeProject.title,
+            },
+          ]
+        : []
+    : [];
+  const activeProjectDetails = activeProject
+    ? [
+        { label: 'Problem', value: activeProject.problem },
+        {
+          label: 'My contribution',
+          value: activeProject.contribution ?? activeProject.role,
+        },
+        { label: 'Challenge solved', value: activeProject.challengeSolved },
+      ].filter((field) => field.value?.trim())
+    : [];
 
   const handleStepProject = (delta: number) => {
     if (!activeProject || navigationList.length <= 1) return;
@@ -659,16 +681,16 @@ export function Projects({ onOpenLinuxSetup }: ProjectsProps) {
                 </p>
 
                 <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-[13px]">
-                  {activeProject.role && (
-                    <div>
+                  {activeProjectDetails.map((field) => (
+                    <div key={field.label}>
                       <dt className="font-mono text-[10px] tracking-[0.06em] text-[#8E9499] uppercase">
-                        Role
+                        {field.label}
                       </dt>
                       <dd className="mt-0.5 font-medium text-[#F2F2F0]">
-                        {activeProject.role}
+                        {field.value}
                       </dd>
                     </div>
-                  )}
+                  ))}
                   {activeProject.team && (
                     <div>
                       <dt className="font-mono text-[10px] tracking-[0.06em] text-[#8E9499] uppercase">
@@ -715,13 +737,13 @@ export function Projects({ onOpenLinuxSetup }: ProjectsProps) {
                   </ul>
                 </div>
 
-                <div className="mt-6 border-t border-white/10 pt-5">
-                  <p className="font-mono text-[11px] tracking-[0.06em] text-[#A4A8AC] mb-2">
-                    Screenshots
-                  </p>
-                  {activeProject.gallery && activeProject.gallery.length > 0 ? (
+                {activeProjectScreenshots.length > 0 && (
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="font-mono text-[11px] tracking-[0.06em] text-[#A4A8AC] mb-2">
+                      Screenshots
+                    </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                      {activeProject.gallery.map((shot) => (
+                      {activeProjectScreenshots.map((shot) => (
                         <img
                           key={shot.src}
                           src={shot.src}
@@ -732,12 +754,8 @@ export function Projects({ onOpenLinuxSetup }: ProjectsProps) {
                         />
                       ))}
                     </div>
-                  ) : (
-                    <p className="text-[13px] text-[#A4A8AC]">
-                      No screenshots added yet.
-                    </p>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <div className="mt-6 border-t border-white/10 pt-5">
                   <p className="font-mono text-[11px] tracking-[0.06em] text-[#A4A8AC] mb-2">
