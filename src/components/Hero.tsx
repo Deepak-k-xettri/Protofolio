@@ -48,10 +48,15 @@ export function Hero({ onNavigate }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
   const [loadSculpture, setLoadSculpture] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 1024px)').matches
+  );
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
 
     const idleWindow = window as unknown as Window & {
       requestIdleCallback?: (
@@ -77,6 +82,7 @@ export function Hero({ onNavigate }: HeroProps) {
       if (
         hasLoaded ||
         !isInView ||
+        !desktopMedia.matches ||
         document.visibilityState === 'hidden' ||
         idleId !== null ||
         timeoutId !== null
@@ -119,8 +125,19 @@ export function Hero({ onNavigate }: HeroProps) {
       }
     };
 
+    const handleViewportChange = () => {
+      setIsDesktop(desktopMedia.matches);
+      if (desktopMedia.matches) {
+        scheduleLoad();
+      } else {
+        cancelPendingLoad();
+      }
+    };
+
     observer?.observe(section);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    desktopMedia.addEventListener('change', handleViewportChange);
+    handleViewportChange();
 
     if (!observer) {
       fallbackVisibilityCheck = () => {
@@ -140,6 +157,7 @@ export function Hero({ onNavigate }: HeroProps) {
     return () => {
       cancelPendingLoad();
       observer?.disconnect();
+      desktopMedia.removeEventListener('change', handleViewportChange);
       if (fallbackVisibilityCheck) {
         window.removeEventListener('scroll', fallbackVisibilityCheck);
         window.removeEventListener('resize', fallbackVisibilityCheck);
@@ -301,7 +319,7 @@ export function Hero({ onNavigate }: HeroProps) {
               style={{ x: pointerX, y: pointerY }}
               className="w-full"
             >
-              {loadSculpture ? (
+              {loadSculpture && isDesktop ? (
                 <Suspense fallback={<HeroSculptureFallback />}>
                   <HeroSculpture />
                 </Suspense>
